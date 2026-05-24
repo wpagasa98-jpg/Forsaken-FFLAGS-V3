@@ -1,0 +1,154 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+local Stats = game:GetService("Stats")
+
+if not game:IsLoaded() then
+    game.Loaded:Wait()
+end
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui", 20)
+
+-- PREVENT MULTIPLE ENGINE OVERLAYS
+if PlayerGui:FindFirstChild("ForsakenFpsGui") then PlayerGui.ForsakenFpsGui:Destroy() end
+if PlayerGui:FindFirstChild("FFlagNotificationGui") then PlayerGui.FFlagNotificationGui:Destroy() end
+
+-- CENTRAL SHADER-FEEL NOTIFICATION ENGINE
+local function triggerNotification(statusText, mainColor, secondaryColor)
+    if not PlayerGui then return end
+    
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "FFlagNotificationGui"
+    gui.ResetOnSpawn = false
+    
+    local panel = Instance.new("Frame")
+    panel.Size = UDim2.new(0, 240, 0, 40)
+    panel.Position = UDim2.new(1, 30, 1, -60)
+    panel.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+    panel.BackgroundTransparency = 0.25
+    panel.BorderSizePixel = 0
+    panel.ZIndex = 10
+    
+    local stroke = Instance.new("UIStroke")
+    stroke.Thickness = 1.5
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    stroke.Parent = panel
+    
+    local strokeGradient = Instance.new("UIGradient")
+    strokeGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, mainColor),
+        ColorSequenceKeypoint.new(1, secondaryColor)
+    })
+    strokeGradient.Parent = stroke
+
+    local text = Instance.new("TextLabel")
+    text.Size = UDim2.new(1, -20, 1, 0)
+    text.Position = UDim2.new(0, 10, 0, 0)
+    text.BackgroundTransparency = 1
+    text.Font = Enum.Font.RobotoMono
+    text.TextSize = 12
+    text.TextColor3 = Color3.fromRGB(240, 240, 245)
+    text.TextXAlignment = Enum.TextXAlignment.Left
+    text.Text = statusText
+    text.Parent = panel
+    
+    panel.Parent = gui
+    gui.Parent = PlayerGui
+    
+    panel:TweenPosition(UDim2.new(1, -260, 1, -60), "Out", "Quad", 0.4, true)
+    task.wait(3.0)
+    
+    pcall(function()
+        panel:TweenPosition(UDim2.new(1, 30, 1, -60), "In", "Quad", 0.4, true, function()
+            gui:Destroy()
+        end)
+    end)
+end
+
+-- PREMIUM FLOATING LIVE FPS MODULE (Green / Yellow / Red Shift Configuration)
+local function buildFpsCounter()
+    local fpsGui = Instance.new("ScreenGui")
+    fpsGui.Name = "ForsakenFpsGui"
+    fpsGui.ResetOnSpawn = false
+    fpsGui.DisplayOrder = -1
+    
+    local container = Instance.new("Frame")
+    container.Size = UDim2.new(0, 85, 0, 26)
+    container.Position = UDim2.new(1, -100, 0, 45) 
+    container.BackgroundColor3 = Color3.fromRGB(12, 12, 17)
+    container.BackgroundTransparency = 0.3
+    container.BorderSizePixel = 0
+    
+    local stroke = Instance.new("UIStroke")
+    stroke.Thickness = 1.2
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    stroke.Parent = container
+    
+    local strokeGradient = Instance.new("UIGradient")
+    strokeGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 255, 0)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 120, 0))
+    })
+    strokeGradient.Parent = stroke
+    
+    local displayLabel = Instance.new("TextLabel")
+    displayLabel.Size = UDim2.new(1, 0, 1, 0)
+    displayLabel.BackgroundTransparency = 1
+    displayLabel.Font = Enum.Font.RobotoMono
+    displayLabel.TextSize = 11
+    displayLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    displayLabel.Text = "--- FPS"
+    displayLabel.Parent = container
+    
+    container.Parent = fpsGui
+    fpsGui.Parent = PlayerGui
+
+    local frameCounter = 0
+    local nextUpdate = os.clock() + 1.0
+
+    RunService.PreRender:Connect(function()
+        frameCounter = frameCounter + 1
+        local currentClock = os.clock()
+        
+        if currentClock >= nextUpdate then
+            local liveFps = frameCounter
+            displayLabel.Text = string.format("%d FPS", liveFps)
+            
+            -- TRADITIONAL TRAFFIC LIGHT PERFORMANCE GRADING
+            if liveFps >= 60 then
+                -- GOOD PROFILE: Pure Neon Green Fades
+                strokeGradient.Color = ColorSequence.new(Color3.fromRGB(0, 255, 100), Color3.fromRGB(0, 140, 40))
+            elseif liveFps >= 35 then
+                -- MID PROFILE: Vivid Gold-Yellow Fades
+                strokeGradient.Color = ColorSequence.new(Color3.fromRGB(255, 220, 0), Color3.fromRGB(180, 140, 0))
+            else
+                -- BAD PROFILE: Intense Threat Red Fades
+                strokeGradient.Color = ColorSequence.new(Color3.fromRGB(255, 0, 40), Color3.fromRGB(130, 0, 10))
+            end
+            
+            frameCounter = 0
+            nextUpdate = currentClock + 1.0
+        end
+    end)
+end
+
+-- INITIAL PHASE: APPLICATION SIMULATION
+task.spawn(function()
+    triggerNotification("Applying FFlags...", Color3.fromRGB(255, 165, 0), Color3.fromRGB(255, 65, 0))
+end)
+
+task.wait(3.0)
+
+-- PERFORMANCE EXECUTOR BACKDOOR ENGINE
+local executionSuccess, executionError = pcall(function()
+    pcall(function()
+        if setfpscap then setfpscap(999) end
+        if set_fps_cap then set_fps_cap(999) end
+    end)
+
+    local function clearLag(obj)
+        if obj:IsA("ShadowMap") or obj:IsA("Clouds") then
+            obj:Destroy()
+        elseif obj:IsA("PostEffect") or obj:IsA("BloomEffect") or obj:IsA("DepthOfFieldEffect") then
+            if
